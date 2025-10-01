@@ -132,6 +132,8 @@
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+            <!-- In activity_home.xml, maybe after the user profile card -->
+
 
             <!-- Settings Card -->
             <com.google.android.material.card.MaterialCardView
@@ -213,12 +215,23 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+
             <!-- Invisible placeholder to balance the row -->
             <View
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:layout_margin="8dp"/>
+            <TextView
+                android:id="@+id/tv_all_users_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:padding="8dp"
+                android:textSize="16sp"
+                android:textColor="#424242"
+                android:text="Registered Users will appear here." />
+
 
         </LinearLayout>
 
