@@ -61,7 +61,7 @@ for the screenshots you check with the screenshots folder in the files
 ## 📸 Screenshots
 
 ### Student List
-![Student List](https://gitlab.com/Abik123/mobileloginactivity/-/tree/b2bcf016c59a633fa6464531e7a242680acd3b41/Screenshot)
+![Student List](Screenshot/)
 
 ### Student Detail
 ![Student Detail](screenshoot/student_detail.png)
