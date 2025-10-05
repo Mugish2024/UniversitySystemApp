@@ -11,6 +11,10 @@
         android:theme="@style/Theme.NavigationProject">
 
         <activity
+            android:name=".StudentListActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".HomeActivity"
             android:exported="false" />
 
@@ -29,6 +33,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".StudentDetailActivity"
+            android:exported="false" />
+
 
     </application>
 
