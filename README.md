@@ -58,3 +58,11 @@ open in Android Studio → Build → Run
 ## 📸 Screenshots
 
 for the screenshots you check with the screenshots folder in the files 
+## 📸 Screenshots
+
+### Student List
+![Student List](Screenshoot/student_list.png)
+
+### Student Detail
+![Student Detail](screenshoot/student_detail.png)
+
