@@ -61,8 +61,20 @@ for the screenshots you check with the screenshots folder in the files
 ## 📸 Screenshots
 
 ### Student List
-![Student List](Screenshot/)
+![Student List](Screenshot/seventh.jpeg)
 
 ### Student Detail
-![Student Detail](screenshoot/student_detail.png)
+![Student Detail](Screenshot/sixth.jpeg)
+
+### Student Detail
+![Student Detail](Screenshot/forth.jpeg)
+
+### Student Detail
+![Student Detail](Screenshot/second.jpeg)
+### Student Detail
+![Student Detail](Screenshot/third.jpeg)
+### Student Detail
+![Student Detail](Screenshot/first.jpeg)
+### Student Detail
+![Student Detail](Screenshot/fifth.jpeg)
 
