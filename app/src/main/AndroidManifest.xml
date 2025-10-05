@@ -40,4 +40,19 @@
 
     </application>
 
+    <!-- This block allows the app to query for dialer and email apps -->
+    <queries>
+        <!-- Intent for dialing a phone number -->
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+
+        <!-- Intent for sending an email -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
+
 </manifest>

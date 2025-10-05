@@ -1,13 +1,13 @@
 package com.example.navigationproject;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.TextView;
-// ... other imports
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-
 import com.example.navigationproject.model.Student;
-import com.example.navigationproject.model.UserDataSource; // <-- IMPORT THE DATA SOURCE
+import com.example.navigationproject.model.UserDataSource;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -20,7 +20,8 @@ public class HomeActivity extends AppCompatActivity {
         TextView tvWelcome = findViewById(R.id.tv_welcome);
         TextView tvUsername = findViewById(R.id.tv_username);
         TextView tvEmail = findViewById(R.id.tv_email);
-        TextView tvAllUsersList = findViewById(R.id.tv_all_users_list); // The new TextView
+        TextView tvAllUsersList = findViewById(R.id.tv_all_users_list);
+        Button btnViewStudents = findViewById(R.id.btn_view_students);
 
         // --- Welcome the logged-in user ---
         Student loggedInStudent = (Student) getIntent().getSerializableExtra("LOGGED_IN_STUDENT");
@@ -42,6 +43,12 @@ public class HomeActivity extends AppCompatActivity {
             }
             tvAllUsersList.setText(userListText.toString());
         }
+
+        // --- Add navigation to StudentListActivity ---
+        btnViewStudents.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, StudentListActivity.class);
+            startActivity(intent);
+        });
 
         // ... your other click listeners for cards ...
     }

@@ -91,6 +91,19 @@
             android:textStyle="bold"
             android:textColor="#212121" />
 
+        <!-- View Students Button -->
+        <Button
+            android:id="@+id/btn_view_students"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="View All Students"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#2196F3"
+            android:textColor="#FFFFFF"
+            android:layout_margin="8dp"
+            android:layout_marginTop="16dp" />
+
         <!-- Action Cards -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -132,8 +145,6 @@
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <!-- In activity_home.xml, maybe after the user profile card -->
-
 
             <!-- Settings Card -->
             <com.google.android.material.card.MaterialCardView
@@ -167,11 +178,9 @@
                         android:textSize="16sp"
                         android:textColor="#212121"
                         android:layout_marginTop="8dp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-
 
         <!-- Website Link Card Row -->
         <LinearLayout
@@ -215,13 +224,13 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-
             <!-- Invisible placeholder to balance the row -->
             <View
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:layout_margin="8dp"/>
+
             <TextView
                 android:id="@+id/tv_all_users_list"
                 android:layout_width="match_parent"
@@ -231,9 +240,6 @@
                 android:textSize="16sp"
                 android:textColor="#424242"
                 android:text="Registered Users will appear here." />
-
-
         </LinearLayout>
-
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
