@@ -1,145 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/login_background"
-    android:padding="16dp">
+    android:fillViewport="true">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="16dp">
-
-        <!-- App Logo -->
-        <ImageView
-            android:id="@+id/logo"
-            android:src="@drawable/ic_account"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:contentDescription="App Logo"
-            android:layout_marginBottom="32dp" />
+        android:padding="24dp">
 
         <!-- Title -->
         <TextView
             android:id="@+id/signup_title"
-            android:text="Create Account 👋"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:gravity="center"
-            android:layout_marginBottom="8dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="Create Account "
+            android:textColor="#FF000000"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Subtitle -->
         <TextView
             android:id="@+id/signup_subtitle"
-            android:text="Sign up to get started"
-            android:textSize="16sp"
-            android:textColor="#DDFFFFFF"
-            android:gravity="center"
-            android:layout_marginBottom="32dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-        <!-- Username -->
-        <EditText
-            android:id="@+id/username"
-            android:hint="Username"
-            android:inputType="textPersonName"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <!-- Email -->
-        <EditText
-            android:id="@+id/email"
-            android:hint="Email"
-            android:inputType="textEmailAddress"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <!-- Gender Spinner -->
-        <Spinner
-            android:id="@+id/spinner_gender"
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="14dp"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="16dp"
-            android:spinnerMode="dropdown" />
+            android:text="Sign up to get started"
+            android:textColor="#FF000000"
+            android:textSize="18sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/signup_title" />
 
-        <!-- Phone -->
-        <EditText
-            android:id="@+id/phone"
-            android:hint="Phone Number"
-            android:inputType="phone"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
 
-        <!-- Password -->
-        <EditText
-            android:id="@+id/password"
-            android:hint="Password"
-            android:inputType="textPassword"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+        <!-- Card for Input Fields -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/input_card"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="48dp"
+            app:cardBackgroundColor="#2C2C2C"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/signup_subtitle">
 
-        <!-- Confirm Password -->
-        <EditText
-            android:id="@+id/confirm_password"
-            android:hint="Confirm Password"
-            android:inputType="textPassword"
-            android:padding="14dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="24dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- Username -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:textColorHint="#BDBDBD"
+                    app:boxStrokeColor="#FFFFFF"
+                    app:hintTextColor="#FFFFFF">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/username"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Username"
+                        android:inputType="textPersonName"
+                        android:textColor="#FFFFFF" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Email -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:textColorHint="#BDBDBD"
+                    app:boxStrokeColor="#FFFFFF"
+                    app:hintTextColor="#FFFFFF">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/email"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Email"
+                        android:inputType="textEmailAddress"
+                        android:textColor="#FFFFFF" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Gender Spinner (Cannot be inside a TextInputLayout, so it's styled separately) -->
+                <Spinner
+                    android:id="@+id/spinner_gender"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/input_field_bg"
+                    android:padding="16dp"
+                    android:spinnerMode="dropdown" />
+
+                <!-- Phone -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:textColorHint="#BDBDBD"
+                    app:boxStrokeColor="#FFFFFF"
+                    app:hintTextColor="#FFFFFF">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/phone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Phone Number"
+                        android:inputType="phone"
+                        android:textColor="#FFFFFF" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Password -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:textColorHint="#BDBDBD"
+                    app:boxStrokeColor="#FFFFFF"
+                    app:hintTextColor="#FFFFFF"
+                    app:passwordToggleEnabled="true"
+                    app:passwordToggleTint="#FFFFFF">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Password"
+                        android:inputType="textPassword"
+                        android:textColor="#FFFFFF" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Confirm Password -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColorHint="#BDBDBD"
+                    app:boxStrokeColor="#FFFFFF"
+                    app:hintTextColor="#FFFFFF"
+                    app:passwordToggleEnabled="true"
+                    app:passwordToggleTint="#FFFFFF">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/confirm_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Confirm Password"
+                        android:inputType="textPassword"
+                        android:textColor="#FFFFFF" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Sign Up Button -->
         <Button
             android:id="@+id/btn_signup"
-            android:text="Sign Up"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="32dp"
             android:background="@drawable/btn_gradient"
-            android:padding="14dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:text="Sign Up"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="@id/input_card"
+            app:layout_constraintStart_toStartOf="@id/input_card"
+            app:layout_constraintTop_toBottomOf="@id/input_card" />
 
         <!-- Login Link -->
         <TextView
             android:id="@+id/login_link"
-            android:text="Already have an account? Log in"
-            android:textSize="14sp"
-            android:textColor="#FFFFFF"
-            android:gravity="center"
-            android:layout_marginTop="24dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Already have an account? Log in"
+            android:textColor="#FF000000"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btn_signup" />
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
