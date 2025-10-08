@@ -36,6 +36,10 @@
         <activity
             android:name=".StudentDetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".EditStudentActivity"
+            android:exported="false" />
+
 
 
     </application>

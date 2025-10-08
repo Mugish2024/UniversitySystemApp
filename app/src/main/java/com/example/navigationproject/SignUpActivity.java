@@ -10,8 +10,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider; // 1. Import ViewModelProvider
+
 import com.example.navigationproject.model.Student;
-import com.example.navigationproject.model.UserDataSource;
+// import com.example.navigationproject.model.UserDataSource; // 2. Remove the old data source
+import com.example.navigationproject.viewmodel.StudentViewModel; // 3. Import the ViewModel
 
 public class SignUpActivity extends AppCompatActivity {
 
@@ -20,10 +23,16 @@ public class SignUpActivity extends AppCompatActivity {
     private Button btnSignUp;
     private TextView tvLoginLink;
 
+    // 4. Declare the ViewModel
+    private StudentViewModel mStudentViewModel;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_signup);
+
+        // 5. Initialize the ViewModel
+        mStudentViewModel = new ViewModelProvider(this).get(StudentViewModel.class);
 
         // Initialize UI elements
         initializeViews();
@@ -47,15 +56,8 @@ public class SignUpActivity extends AppCompatActivity {
     }
 
     private void setupGenderSpinner() {
-        // Create gender options
         String[] genders = {"Select Gender", "Male", "Female", "Other", "Prefer not to say"};
-
-        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                genders
-        );
-
+        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, genders);
         genderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerGender.setAdapter(genderAdapter);
     }
@@ -69,38 +71,26 @@ public class SignUpActivity extends AppCompatActivity {
             String phone = etPhone.getText().toString().trim();
             String gender = spinnerGender.getSelectedItem().toString();
 
-            // Validation
-            if (username.isEmpty() || email.isEmpty() || password.isEmpty() || phone.isEmpty()) {
-                Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
-                return;
+            if (!validateInput(username, email, password, confirmPassword, phone, gender)) {
+                return; // Stop if validation fails
             }
 
-            if (gender.equals("Select Gender")) {
-                Toast.makeText(this, "Please select your gender", Toast.LENGTH_SHORT).show();
-                return;
-            }
+            // 6. Use the static 'create' method from your Student model
+            //    This creates a new student with a unique ID.
+            Student newStudent = Student.create(username, email, password, gender, phone);
 
-            if (!password.equals(confirmPassword)) {
-                Toast.makeText(this, "Passwords do not match!", Toast.LENGTH_SHORT).show();
-                return;
-            }
+            // 7. Use the ViewModel to insert the student into the database.
+            //    This automatically runs on a background thread.
+            mStudentViewModel.insert(newStudent);
 
-            if (phone.length() < 10) {
-                Toast.makeText(this, "Please enter a valid phone number", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Create the new student object with ALL fields
-            Student newStudent = new Student(username, email, password, confirmPassword, gender, phone);
-
-            // Add the new student to our shared list
-            UserDataSource.registeredUsers.add(newStudent);
+            // Old code removed: UserDataSource.registeredUsers.add(newStudent);
 
             Toast.makeText(this, "Registration Successful for: " + newStudent.getUsername(), Toast.LENGTH_SHORT).show();
 
-            // Navigate to HomeActivity
-            Intent intent = new Intent(SignUpActivity.this, HomeActivity.class);
-            intent.putExtra("LOGGED_IN_STUDENT", newStudent);
+            // Navigate to HomeActivity or LoginActivity
+            // After signing up, it's better to go to the login screen
+            Intent intent = new Intent(SignUpActivity.this, LoginActivity.class);
+            // Clear the activity stack so the user can't go back to the signup page
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
@@ -109,5 +99,30 @@ public class SignUpActivity extends AppCompatActivity {
             Intent intent = new Intent(SignUpActivity.this, LoginActivity.class);
             startActivity(intent);
         });
+    }
+
+    // It's good practice to move validation logic into its own method
+    private boolean validateInput(String username, String email, String password, String confirmPassword, String phone, String gender) {
+        if (username.isEmpty() || email.isEmpty() || password.isEmpty() || phone.isEmpty()) {
+            Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        if (gender.equals("Select Gender")) {
+            Toast.makeText(this, "Please select your gender", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            Toast.makeText(this, "Passwords do not match!", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        if (phone.length() < 10) {
+            Toast.makeText(this, "Please enter a valid phone number", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        return true;
     }
 }

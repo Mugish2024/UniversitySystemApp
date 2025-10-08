@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -32,7 +33,8 @@
                     android:layout_height="80dp"
                     android:src="@drawable/ic_account"
                     android:contentDescription="Student Icon"
-                    android:tint="#FFFFFF" />
+                    android:tint="#FFFFFF"
+                    tools:ignore="UseAppTint" />
 
                 <TextView
                     android:id="@+id/tv_student_name"
@@ -245,6 +247,13 @@
                 android:layout_marginStart="8dp"
                 android:backgroundTint="#2196F3"
                 android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btn_delete"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Delete"
+                android:backgroundTint="#000" />
 
         </LinearLayout>
 
