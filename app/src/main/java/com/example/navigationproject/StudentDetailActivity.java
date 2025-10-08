@@ -1,5 +1,20 @@
 package com.example.navigationproject;
 
+// --- Add these new imports ---
+import android.Manifest;
+import android.content.ContentValues;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Environment;import android.provider.MediaStore;
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+// --- End of new imports ---
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -9,18 +24,20 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
-
-import com.example.navigationproject.database.AppDatabase; // Import AppDatabase
+import com.example.navigationproject.database.AppDatabase;
 import com.example.navigationproject.model.Student;
 import com.example.navigationproject.viewmodel.StudentViewModel;
 
 public class StudentDetailActivity extends AppCompatActivity {
 
     private TextView tvStudentName, tvStudentId, tvUsername, tvEmail, tvPassword, tvGender, tvPhone;
-    private Button btnBack, btnEdit, btnDelete;
+
+    private Button btnExportCsv, btnEdit, btnDelete;
 
     private Student currentStudent;
     private StudentViewModel mStudentViewModel;
+
+    private static final int STORAGE_PERMISSION_CODE = 101;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,31 +47,24 @@ public class StudentDetailActivity extends AppCompatActivity {
         mStudentViewModel = new ViewModelProvider(this).get(StudentViewModel.class);
 
         initializeViews();
-        getIntentData();
-        setupClickableFields();
+        getIntentData(); // This method is now included
+        setupClickableFields(); // This method is now included
         setupButtonListeners();
     }
 
-    // This method is called when you return to this activity
+    // onResume is optional but good for refreshing data if you expect changes from other activities
     @Override
     protected void onResume() {
         super.onResume();
-        // If we have a student, refresh its data from the database
-        // This ensures that any edits made in EditStudentActivity are reflected here.
+        // If returning from the Edit screen, this helps refresh the data.
         if (currentStudent != null) {
-            // We need to fetch the updated student data from the database on a background thread
             AppDatabase.databaseWriteExecutor.execute(() -> {
-                // Since the ID is the primary key, we create a new method to find by ID
-                // For now, let's assume you'll add getStudentById to your DAO/Repo
-                // A simpler way without a new method is to pass the student back via intent result,
-                // but let's stick to the reactive pattern. Let's re-fetch the list for simplicity.
-                // A more direct way is needed for a single item refresh.
-                // Let's assume an update requires re-fetching.
-                if (mStudentViewModel.getAllStudents().getValue() != null) {
-                    for (Student s : mStudentViewModel.getAllStudents().getValue()) {
+                // A better approach is a findById method, but for now, we re-fetch from the list
+                List<Student> students = mStudentViewModel.getAllStudents().getValue();
+                if (students != null) {
+                    for (Student s : students) {
                         if (s.getId().equals(currentStudent.getId())) {
                             currentStudent = s;
-                            // Update UI on the main thread
                             runOnUiThread(this::updateUI);
                             break;
                         }
@@ -64,6 +74,7 @@ public class StudentDetailActivity extends AppCompatActivity {
         }
     }
 
+
     private void initializeViews() {
         tvStudentName = findViewById(R.id.tv_student_name);
         tvStudentId = findViewById(R.id.tv_student_id);
@@ -72,56 +83,58 @@ public class StudentDetailActivity extends AppCompatActivity {
         tvPassword = findViewById(R.id.tv_password);
         tvGender = findViewById(R.id.tv_gender);
         tvPhone = findViewById(R.id.tv_phone);
-        btnBack = findViewById(R.id.btn_back);
+
+        btnExportCsv = findViewById(R.id.btn_export_csv);
         btnEdit = findViewById(R.id.btn_edit);
         btnDelete = findViewById(R.id.btn_delete);
     }
 
+    // --- MISSING METHOD 1: getIntentData ---
     private void getIntentData() {
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra("STUDENT_OBJECT")) {
             currentStudent = (Student) intent.getSerializableExtra("STUDENT_OBJECT");
-            updateUI();
+            updateUI(); // Populate the UI with the student's data
         }
     }
 
+    // --- NEW METHOD: updateUI (to be called by getIntentData) ---
     private void updateUI() {
         if (currentStudent != null) {
             tvStudentName.setText(currentStudent.getUsername());
             tvStudentId.setText("ID: " + currentStudent.getId());
             tvUsername.setText(currentStudent.getUsername());
             tvEmail.setText(currentStudent.getEmail());
-            tvPassword.setText(currentStudent.getPassword());
             tvGender.setText(currentStudent.getGender());
             tvPhone.setText(currentStudent.getPhone());
+            // For security, always show asterisks for password
+            tvPassword.setText("••••••••");
         }
     }
 
+    // --- MISSING METHOD 2: setupClickableFields ---
     private void setupClickableFields() {
+        tvEmail.setOnClickListener(v -> {
+            if (currentStudent != null && !currentStudent.getEmail().isEmpty()) {
+                Intent emailIntent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + currentStudent.getEmail()));
+                startActivity(Intent.createChooser(emailIntent, "Send Email"));
+            }
+        });
+
         tvPhone.setOnClickListener(v -> {
             if (currentStudent != null && !currentStudent.getPhone().isEmpty()) {
                 Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + currentStudent.getPhone()));
                 startActivity(dialIntent);
             }
         });
-
-        tvEmail.setOnClickListener(v -> {
-            if (currentStudent != null && !currentStudent.getEmail().isEmpty()) {
-                Intent emailIntent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + currentStudent.getEmail()));
-                startActivity(emailIntent);
-            }
-        });
     }
 
     private void setupButtonListeners() {
-        btnBack.setOnClickListener(v -> finish());
+        btnExportCsv.setOnClickListener(v -> checkStoragePermissionAndExport());
 
-        // *** THIS IS THE MAIN CHANGE ***
         btnEdit.setOnClickListener(v -> {
-            // Open the EditStudentActivity instead of changing the phone number directly
             if (currentStudent != null) {
                 Intent intent = new Intent(StudentDetailActivity.this, EditStudentActivity.class);
-                // Pass the current student object to the edit screen
                 intent.putExtra("STUDENT_TO_EDIT", currentStudent);
                 startActivity(intent);
             }
@@ -141,5 +154,77 @@ public class StudentDetailActivity extends AppCompatActivity {
                         .show();
             }
         });
+    }
+
+    // --- CSV EXPORT METHODS (UNCHANGED) ---
+
+    private void checkStoragePermissionAndExport() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            exportAllStudentsToCsv();
+        } else {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+                exportAllStudentsToCsv();
+            } else {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, STORAGE_PERMISSION_CODE);
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == STORAGE_PERMISSION_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Storage Permission Granted. Exporting...", Toast.LENGTH_SHORT).show();
+                exportAllStudentsToCsv();
+            } else {
+                Toast.makeText(this, "Storage Permission Denied. Cannot export file.", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void exportAllStudentsToCsv() {
+        List<Student> students = mStudentViewModel.getAllStudents().getValue();
+
+        if (students == null || students.isEmpty()) {
+            Toast.makeText(this, "No student data available to export.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        StringBuilder csvContent = new StringBuilder();
+        csvContent.append("ID,Username,Email,Gender,Phone\n");
+
+        for (Student student : students) {
+            csvContent.append(student.getId()).append(",");
+            csvContent.append(student.getUsername()).append(",");
+            csvContent.append(student.getEmail()).append(",");
+            csvContent.append(student.getGender()).append(",");
+            csvContent.append(student.getPhone()).append("\n");
+        }
+
+        saveCsvFile(csvContent.toString());
+    }
+
+    private void saveCsvFile(String csvData) {
+        String fileName = "students_export_" + System.currentTimeMillis() + ".csv";
+
+        try {
+            ContentValues contentValues = new ContentValues();
+            contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+            contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "text/csv");
+            contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+            Uri uri = getContentResolver().insert(MediaStore.Files.getContentUri("external"), contentValues);
+
+            if (uri != null) {
+                try (OutputStream outputStream = getContentResolver().openOutputStream(uri)) {
+                    outputStream.write(csvData.getBytes(StandardCharsets.UTF_8));
+                    Toast.makeText(this, "Successfully exported to Downloads folder", Toast.LENGTH_LONG).show();
+                }
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Error exporting file: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            e.printStackTrace();
+        }
     }
 }
