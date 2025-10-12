@@ -10,38 +10,47 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider; // 1. Import ViewModelProvider
-
+import com.example.navigationproject.model.Faculty;
 import com.example.navigationproject.model.Student;
-// import com.example.navigationproject.model.UserDataSource; // 2. Remove the old data source
-import com.example.navigationproject.viewmodel.StudentViewModel; // 3. Import the ViewModel
+import com.example.navigationproject.model.UserDataSource;
+import java.util.List;
 
 public class SignUpActivity extends AppCompatActivity {
 
     private EditText etUsername, etEmail, etPassword, etConfirmPassword, etPhone;
-    private Spinner spinnerGender;
+    private Spinner spinnerGender, spinnerFaculty;
     private Button btnSignUp;
     private TextView tvLoginLink;
-
-    // 4. Declare the ViewModel
-    private StudentViewModel mStudentViewModel;
+    private UserDataSource userDataSource;
+    private List<Faculty> facultyList;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_signup);
 
-        // 5. Initialize the ViewModel
-        mStudentViewModel = new ViewModelProvider(this).get(StudentViewModel.class);
+        // Initialize database
+        userDataSource = new UserDataSource(this);
 
         // Initialize UI elements
         initializeViews();
+
+        // Load faculties for spinner
+        loadFaculties();
 
         // Setup gender spinner
         setupGenderSpinner();
 
         // Setup button listeners
         setupListeners();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (userDataSource != null) {
+            userDataSource.close();
+        }
     }
 
     private void initializeViews() {
@@ -51,13 +60,37 @@ public class SignUpActivity extends AppCompatActivity {
         etConfirmPassword = findViewById(R.id.confirm_password);
         etPhone = findViewById(R.id.phone);
         spinnerGender = findViewById(R.id.spinner_gender);
+        spinnerFaculty = findViewById(R.id.spinner_faculty);
         btnSignUp = findViewById(R.id.btn_signup);
         tvLoginLink = findViewById(R.id.login_link);
     }
 
+    private void loadFaculties() {
+        facultyList = userDataSource.getAllFaculties();
+
+        if (facultyList.isEmpty()) {
+            Toast.makeText(this, "No faculties available. Please contact administrator.", Toast.LENGTH_LONG).show();
+            // You might want to disable the signup button or handle this case
+        }
+
+        ArrayAdapter<Faculty> facultyAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                facultyList
+        );
+        facultyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerFaculty.setAdapter(facultyAdapter);
+    }
+
     private void setupGenderSpinner() {
         String[] genders = {"Select Gender", "Male", "Female", "Other", "Prefer not to say"};
-        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, genders);
+
+        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                genders
+        );
+
         genderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerGender.setAdapter(genderAdapter);
     }
@@ -70,27 +103,58 @@ public class SignUpActivity extends AppCompatActivity {
             String confirmPassword = etConfirmPassword.getText().toString().trim();
             String phone = etPhone.getText().toString().trim();
             String gender = spinnerGender.getSelectedItem().toString();
+            Faculty selectedFaculty = (Faculty) spinnerFaculty.getSelectedItem();
 
-            if (!validateInput(username, email, password, confirmPassword, phone, gender)) {
-                return; // Stop if validation fails
+            // Validation
+            if (username.isEmpty() || email.isEmpty() || password.isEmpty() || phone.isEmpty()) {
+                Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
+                return;
             }
 
-            // 6. Use the static 'create' method from your Student model
-            //    This creates a new student with a unique ID.
-            Student newStudent = Student.create(username, email, password, gender, phone);
+            if (gender.equals("Select Gender")) {
+                Toast.makeText(this, "Please select your gender", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-            // 7. Use the ViewModel to insert the student into the database.
-            //    This automatically runs on a background thread.
-            mStudentViewModel.insert(newStudent);
+            if (facultyList.isEmpty()) {
+                Toast.makeText(this, "No faculties available for registration", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-            // Old code removed: UserDataSource.registeredUsers.add(newStudent);
+            if (!password.equals(confirmPassword)) {
+                Toast.makeText(this, "Passwords do not match!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (phone.length() < 10) {
+                Toast.makeText(this, "Please enter a valid phone number", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Check if username already exists
+            if (userDataSource.checkUsername(username)) {
+                Toast.makeText(this, "Username already exists!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Check if email already exists
+            if (userDataSource.checkEmail(email)) {
+                Toast.makeText(this, "Email already exists!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Create the new student object with faculty
+            Student newStudent = new Student(username, email, password, confirmPassword, gender, phone);
+            newStudent.setFacultyId(selectedFaculty.getId());
+
+            // Add the new student to database
+            userDataSource.addStudent(newStudent);
 
             Toast.makeText(this, "Registration Successful for: " + newStudent.getUsername(), Toast.LENGTH_SHORT).show();
 
-            // Navigate to HomeActivity or LoginActivity
-            // After signing up, it's better to go to the login screen
-            Intent intent = new Intent(SignUpActivity.this, LoginActivity.class);
-            // Clear the activity stack so the user can't go back to the signup page
+            // Navigate to HomeActivity
+            Intent intent = new Intent(SignUpActivity.this, HomeActivity.class);
+            intent.putExtra("LOGGED_IN_STUDENT", newStudent);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
@@ -99,30 +163,5 @@ public class SignUpActivity extends AppCompatActivity {
             Intent intent = new Intent(SignUpActivity.this, LoginActivity.class);
             startActivity(intent);
         });
-    }
-
-    // It's good practice to move validation logic into its own method
-    private boolean validateInput(String username, String email, String password, String confirmPassword, String phone, String gender) {
-        if (username.isEmpty() || email.isEmpty() || password.isEmpty() || phone.isEmpty()) {
-            Toast.makeText(this, "Please fill out all fields", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (gender.equals("Select Gender")) {
-            Toast.makeText(this, "Please select your gender", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (!password.equals(confirmPassword)) {
-            Toast.makeText(this, "Passwords do not match!", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (phone.length() < 10) {
-            Toast.makeText(this, "Please enter a valid phone number", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        return true;
     }
 }

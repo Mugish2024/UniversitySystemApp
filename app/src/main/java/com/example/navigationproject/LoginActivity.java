@@ -1,22 +1,15 @@
 package com.example.navigationproject;
 
 import android.content.Intent;
-import android.content.SharedPreferences; // 1. Import SharedPreferences
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.widget.Button;
-import android.widget.CheckBox; // 2. Import CheckBox
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider;
-
-import com.example.navigationproject.database.AppDatabase;
 import com.example.navigationproject.model.Student;
-import com.example.navigationproject.viewmodel.StudentViewModel;
+import com.example.navigationproject.model.UserDataSource;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -24,32 +17,20 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etPassword;
     private Button btnLogin;
     private TextView tvSignUpLink;
-    private CheckBox cbRememberMe; // 3. Declare the CheckBox
-
-    private StudentViewModel mStudentViewModel;
-
-    // 4. Define constants for SharedPreferences
-    public static final String LOGIN_PREFS = "MyLoginPrefs";
-    public static final String KEY_USERNAME = "lastUsername";
-    public static final String KEY_REMEMBER = "rememberUser";
-
+    private UserDataSource userDataSource;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_layout);
 
-        mStudentViewModel = new ViewModelProvider(this).get(StudentViewModel.class);
+        // Initialize database
+        userDataSource = new UserDataSource(this);
 
-        // Initialize all views, including the new CheckBox
         etUsername = findViewById(R.id.username);
         etPassword = findViewById(R.id.password);
         btnLogin = findViewById(R.id.btn_login);
         tvSignUpLink = findViewById(R.id.signup_link);
-        cbRememberMe = findViewById(R.id.checkbox_remember_me); // Find the CheckBox
-
-        // 5. READ from SharedPreferences when the activity starts
-        loadPreferences();
 
         btnLogin.setOnClickListener(v -> {
             String usernameOrEmail = etUsername.getText().toString().trim();
@@ -60,25 +41,22 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            AppDatabase.databaseWriteExecutor.execute(() -> {
-                Student foundStudent = mStudentViewModel.findByCredentials(usernameOrEmail, password);
+            // Check credentials against database
+            Student foundStudent = userDataSource.getStudent(usernameOrEmail, password);
 
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    if (foundStudent != null) {
-                        Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show();
+            if (foundStudent != null) {
+                // SUCCESS: A matching user was found
+                Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show();
 
-                        // 6. SAVE to SharedPreferences on successful login
-                        savePreferences(usernameOrEmail);
-
-                        Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-                        intent.putExtra("LOGGED_IN_STUDENT", foundStudent);
-                        finish();
-                        startActivity(intent);
-                    } else {
-                        Toast.makeText(this, "Invalid username or password.", Toast.LENGTH_SHORT).show();
-                    }
-                });
-            });
+                // Navigate to HomeActivity
+                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                intent.putExtra("LOGGED_IN_STUDENT", foundStudent);
+                finish();
+                startActivity(intent);
+            } else {
+                // FAILURE: No matching user was found
+                Toast.makeText(this, "Invalid username or password.", Toast.LENGTH_SHORT).show();
+            }
         });
 
         tvSignUpLink.setOnClickListener(v -> {
@@ -87,34 +65,11 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    private void loadPreferences() {
-        SharedPreferences sharedPreferences = getSharedPreferences(LOGIN_PREFS, MODE_PRIVATE);
-        // Get the saved value. If it doesn't exist, default to 'false'.
-        boolean shouldRemember = sharedPreferences.getBoolean(KEY_REMEMBER, false);
-
-        if (shouldRemember) {
-            // If we should remember the user, get the username and set the text
-            String lastUsername = sharedPreferences.getString(KEY_USERNAME, "");
-            etUsername.setText(lastUsername);
-            cbRememberMe.setChecked(true); // Also check the box
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (userDataSource != null) {
+            userDataSource.close();
         }
-    }
-
-    private void savePreferences(String username) {
-        SharedPreferences sharedPreferences = getSharedPreferences(LOGIN_PREFS, MODE_PRIVATE);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-
-        if (cbRememberMe.isChecked()) {
-            // If the box is checked, save the username and the 'remember' flag as true
-            editor.putBoolean(KEY_REMEMBER, true);
-            editor.putString(KEY_USERNAME, username);
-        } else {
-            // If the box is not checked, clear the saved preferences
-            editor.putBoolean(KEY_REMEMBER, false);
-            editor.remove(KEY_USERNAME);
-        }
-
-        // Apply the changes to save the file
-        editor.apply();
     }
 }
