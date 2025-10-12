@@ -4,215 +4,238 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:padding="16dp"
-    android:background="@color/white">
+    android:background="#F5F7FA">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <!-- Header Card -->
+        <!-- Header Card with Gradient Effect -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="#2196F3">
+            android:layout_marginBottom="24dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="8dp"
+            app:cardBackgroundColor="#1976D2">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp"
+                android:padding="32dp"
                 android:gravity="center">
 
-                <ImageView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:src="@drawable/ic_account"
-                    android:contentDescription="Student Icon"
-                    android:tint="#FFFFFF"
-                    tools:ignore="UseAppTint" />
+                <!-- Profile Image Container -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    app:cardCornerRadius="50dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="#FFFFFF">
+
+                    <ImageView
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_account"
+                        android:contentDescription="Student Icon"
+                        android:tint="#1976D2"
+                        tools:ignore="UseAppTint" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <TextView
                     android:id="@+id/tv_student_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Student Name"
-                    android:textSize="24sp"
+                    android:textSize="26sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"
-                    android:layout_marginTop="8dp" />
+                    android:layout_marginTop="16dp"
+                    android:letterSpacing="0.02" />
 
                 <TextView
                     android:id="@+id/tv_student_id"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ID: STU001"
-                    android:textSize="16sp"
-                    android:textColor="#E3F2FD"
-                    android:layout_marginTop="4dp" />
+                    android:textSize="14sp"
+                    android:textColor="#BBDEFB"
+                    android:layout_marginTop="6dp"
+                    android:letterSpacing="0.05" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Details Card -->
+        <!-- Details Card with Modern Design -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="#FFFFFF">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="24dp">
 
-                <!-- Section Title -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Student Details"
-                    android:textSize="20sp"
+                    android:text="Personal Information"
+                    android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="#2196F3"
-                    android:layout_marginBottom="16dp" />
+                    android:textColor="#1976D2"
+                    android:layout_marginBottom="20dp"
+                    android:letterSpacing="0.03" />
 
-                <!-- Username -->
+                <!-- Username Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp"
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Username:"
-                        android:textSize="16sp"
+                        android:text="USERNAME"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
                         android:textStyle="bold"
-                        android:textColor="#424242" />
+                        android:letterSpacing="0.1" />
 
                     <TextView
                         android:id="@+id/tv_username"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.5"
                         android:text="username123"
                         android:textSize="16sp"
-                        android:textColor="#757575" />
+                        android:textColor="#263238"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
 
-                <!-- Email -->
+                <!-- Email Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp"
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Email:"
-                        android:textSize="16sp"
+                        android:text="EMAIL ADDRESS"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
                         android:textStyle="bold"
-                        android:textColor="#424242" />
+                        android:letterSpacing="0.1" />
 
                     <TextView
                         android:id="@+id/tv_email"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.5"
                         android:text="student@email.com"
                         android:textSize="16sp"
-                        android:textColor="#2196F3"
+                        android:textColor="#1976D2"
                         android:textStyle="bold"
+                        android:layout_marginTop="4dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:background="?attr/selectableItemBackground" />
                 </LinearLayout>
 
-                <!-- Password -->
+                <!-- Password Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp"
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Password:"
-                        android:textSize="16sp"
+                        android:text="PASSWORD"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
                         android:textStyle="bold"
-                        android:textColor="#424242" />
+                        android:letterSpacing="0.1" />
 
                     <TextView
                         android:id="@+id/tv_password"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.5"
                         android:text="••••••••"
                         android:textSize="16sp"
-                        android:textColor="#757575" />
+                        android:textColor="#263238"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
 
-                <!-- Gender -->
+                <!-- Gender Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp"
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Gender:"
-                        android:textSize="16sp"
+                        android:text="GENDER"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
                         android:textStyle="bold"
-                        android:textColor="#424242" />
+                        android:letterSpacing="0.1" />
 
                     <TextView
                         android:id="@+id/tv_gender"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.5"
                         android:text="Male"
                         android:textSize="16sp"
-                        android:textColor="#757575" />
+                        android:textColor="#263238"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
 
-                <!-- Phone -->
+                <!-- Phone Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="12dp">
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Phone:"
-                        android:textSize="16sp"
+                        android:text="PHONE NUMBER"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
                         android:textStyle="bold"
-                        android:textColor="#424242" />
+                        android:letterSpacing="0.1" />
 
                     <TextView
                         android:id="@+id/tv_phone"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.5"
                         android:text="+1234567890"
                         android:textSize="16sp"
-                        android:textColor="#2196F3"
+                        android:textColor="#1976D2"
                         android:textStyle="bold"
+                        android:layout_marginTop="4dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:background="?attr/selectableItemBackground" />
@@ -221,39 +244,74 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Action Buttons -->
+        <!-- Action Buttons with Modern Style -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="20dp">
+            android:orientation="vertical"
+            android:layout_marginTop="8dp">
 
-            <Button
-                android:id="@+id/btn_back"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Back"
-                android:layout_marginEnd="8dp"
-                android:backgroundTint="#757575"
-                android:textColor="#FFFFFF" />
+            <!-- Export Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_export_csv"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Export to CSV"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.05"
+                app:cornerRadius="12dp"
+                app:backgroundTint="#4CAF50"
+                android:textColor="#FFFFFF"
+                app:icon="@android:drawable/ic_menu_save"
+                app:iconGravity="textStart"
+                app:iconTint="#FFFFFF"
+                android:layout_marginBottom="12dp"
+                android:elevation="2dp" />
 
-            <Button
-                android:id="@+id/btn_edit"
-                android:layout_width="0dp"
+            <!-- Edit and Delete Buttons Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Edit"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="#2196F3"
-                android:textColor="#FFFFFF" />
+                android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btn_delete"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Delete"
-                android:backgroundTint="#000" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_edit"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:text="Edit Profile"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.05"
+                    app:cornerRadius="12dp"
+                    app:backgroundTint="#1976D2"
+                    android:textColor="#FFFFFF"
+                    app:icon="@android:drawable/ic_menu_edit"
+                    app:iconGravity="textStart"
+                    app:iconTint="#FFFFFF"
+                    android:layout_marginEnd="6dp"
+                    android:elevation="2dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_delete"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:text="Delete"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.05"
+                    app:cornerRadius="12dp"
+                    app:backgroundTint="#F44336"
+                    android:textColor="#FFFFFF"
+                    app:icon="@android:drawable/ic_menu_delete"
+                    app:iconGravity="textStart"
+                    app:iconTint="#FFFFFF"
+                    android:layout_marginStart="6dp"
+                    android:elevation="2dp" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
