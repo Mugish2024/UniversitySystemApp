@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!--
+        Permissions for writing to external storage.
+        WRITE_EXTERNAL_STORAGE is only needed for Android 9 (API 28) and below.
+        For modern Android, FileProvider handles this, but it's good for compatibility.
+    -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -10,21 +18,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NavigationProject">
 
+        <!-- Your Activity declarations are unchanged -->
         <activity
             android:name=".StudentListActivity"
             android:exported="false" />
-
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
-
         <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:label="@string/app_name"
             android:theme="@style/Theme.NavigationProject">
         </activity>
-
         <activity
             android:name=".SignUpActivity"
             android:exported="true">
@@ -39,20 +45,38 @@
         <activity
             android:name=".EditStudentActivity"
             android:exported="false" />
+        <activity
+            android:name=".FacultyListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CourseListActivity"
+            android:exported="false" />
 
-
+        <!--
+        =============================================
+        *** THIS IS THE FIX - FILE PROVIDER ADDED ***
+        =============================================
+        This provider allows the app to securely share files (like CSVs)
+        with other applications.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
 
     </application>
 
-    <!-- This block allows the app to query for dialer and email apps -->
+    <!-- This block allows the app to query for dialer and email apps (unchanged) -->
     <queries>
-        <!-- Intent for dialing a phone number -->
         <intent>
             <action android:name="android.intent.action.DIAL" />
             <data android:scheme="tel" />
         </intent>
-
-        <!-- Intent for sending an email -->
         <intent>
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
