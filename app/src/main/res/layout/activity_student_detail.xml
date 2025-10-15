@@ -216,7 +216,8 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:background="@drawable/detail_item_background"
-                    android:padding="16dp">
+                    android:padding="16dp"
+                    android:layout_marginBottom="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -241,6 +242,60 @@
                         android:background="?attr/selectableItemBackground" />
                 </LinearLayout>
 
+                <!-- Faculty Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="FACULTY"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.1" />
+
+                    <TextView
+                        android:id="@+id/tv_faculty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Not Assigned"
+                        android:textSize="16sp"
+                        android:textColor="#263238"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <!-- Courses Enrolled Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/detail_item_background"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="COURSES ENROLLED"
+                        android:textSize="11sp"
+                        android:textColor="#90A4AE"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.1" />
+
+                    <TextView
+                        android:id="@+id/tv_course_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textSize="16sp"
+                        android:textColor="#263238"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -250,6 +305,22 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_marginTop="8dp">
+
+            <!-- View Enrollments Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_view_enrollments"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginBottom="12dp"
+                android:letterSpacing="0.05"
+                android:text="Manage Enrollments"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="#2196F3"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_agenda"
+                app:iconGravity="textStart" />
 
             <!-- Export Button -->
             <com.google.android.material.button.MaterialButton
@@ -277,43 +348,33 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_edit"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
-                    android:text="Edit Profile"
+                    android:layout_marginEnd="8dp"
+                    android:letterSpacing="0.05"
+                    android:text="Edit"
+                    android:textColor="#1976D2"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.05"
                     app:cornerRadius="12dp"
-                    app:backgroundTint="#1976D2"
-                    android:textColor="#FFFFFF"
-                    app:icon="@android:drawable/ic_menu_edit"
-                    app:iconGravity="textStart"
-                    app:iconTint="#FFFFFF"
-                    android:layout_marginEnd="6dp"
-                    android:elevation="2dp" />
+                    app:strokeColor="#1976D2" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_delete"
+                    style="@style/Widget.MaterialComponents.Button"
                     android:layout_width="0dp"
                     android:layout_height="56dp"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    android:letterSpacing="0.05"
                     android:text="Delete"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.05"
-                    app:cornerRadius="12dp"
                     app:backgroundTint="#F44336"
-                    android:textColor="#FFFFFF"
-                    app:icon="@android:drawable/ic_menu_delete"
-                    app:iconGravity="textStart"
-                    app:iconTint="#FFFFFF"
-                    android:layout_marginStart="6dp"
-                    android:elevation="2dp" />
-
+                    app:cornerRadius="12dp" />
             </LinearLayout>
-
         </LinearLayout>
-
     </LinearLayout>
 </ScrollView>
