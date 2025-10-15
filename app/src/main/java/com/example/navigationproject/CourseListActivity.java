@@ -46,14 +46,18 @@ public class CourseListActivity extends AppCompatActivity {
         // Load faculties for spinner
         loadFaculties();
 
-        // Load courses
-        loadCourses();
-
         // Setup button listeners
         setupButtonListeners();
 
         // Setup list item click listener
         setupListItemClickListener();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Refresh the course list when returning to the activity
+        loadCourses();
     }
 
     private void initializeViews() {
@@ -126,12 +130,12 @@ public class CourseListActivity extends AppCompatActivity {
 
     private void loadCourses() {
         if (selectedFacultyId == -1) {
-            courseList = userDataSource.getAllCourses(); // All courses
+            courseList = userDataSource.getAllCourses(); // This already gets enrollment counts
         } else {
             courseList = userDataSource.getCoursesByFaculty(selectedFacultyId); // Faculty-specific courses
         }
 
-        if (courseList.isEmpty()) {
+        if (courseList == null || courseList.isEmpty()) {
             // Show empty state
             ArrayAdapter<String> adapter = new ArrayAdapter<>(
                     this,
@@ -140,14 +144,20 @@ public class CourseListActivity extends AppCompatActivity {
             );
             listViewCourses.setAdapter(adapter);
         } else {
-            // Create display list with course details
+            // Create display list with course details including enrollment count
             String[] displayList = new String[courseList.size()];
             for (int i = 0; i < courseList.size(); i++) {
                 Course course = courseList.get(i);
-                String facultyInfo = (course.getFacultyName() != null) ?
+
+                // If not filtering by faculty, the faculty name is already in the course object
+                String facultyInfo = (selectedFacultyId != -1 && course.getFacultyName() != null) ?
                         " - " + course.getFacultyName() : "";
+
+                // Display enrollment count
+                String enrollmentInfo = course.getEnrollmentCount() + " enrolled";
+
                 displayList[i] = course.getCourseCode() + ": " + course.getCourseName() +
-                        "\nCredits: " + course.getCredits() + facultyInfo;
+                        "\n" + enrollmentInfo + " | " + course.getCredits() + " credits" + facultyInfo;
             }
 
             ArrayAdapter<String> adapter = new ArrayAdapter<>(
@@ -158,6 +168,16 @@ public class CourseListActivity extends AppCompatActivity {
             listViewCourses.setAdapter(adapter);
         }
     }
+
+    private void updateCourseItemWithEnrollmentInfo(Course course) {
+        // Get enrollment count for this course
+        int enrollmentCount = userDataSource.getEnrollmentCountByCourse(course.getId());
+        course.setEnrollmentCount(enrollmentCount);
+
+        // You can display this info in your course list item
+        // For example, in your adapter, show: "15 students enrolled"
+    }
+
 
     private void setupButtonListeners() {
         btnAddCourse.setOnClickListener(v -> {
@@ -176,7 +196,7 @@ public class CourseListActivity extends AppCompatActivity {
         listViewCourses.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                if (!courseList.isEmpty()) {
+                if (courseList != null && !courseList.isEmpty()) {
                     Course selectedCourse = courseList.get(position);
                     showCourseOptionsDialog(selectedCourse);
                 }
@@ -243,17 +263,24 @@ public class CourseListActivity extends AppCompatActivity {
     }
 
     private void showCourseOptionsDialog(Course course) {
-        String[] options = {"Edit Course", "Delete Course"};
+        String[] options = {"View Students", "Edit Course", "Delete Course"};
 
         androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(this);
         builder.setTitle(course.getCourseName());
         builder.setItems(options, (dialog, which) -> {
             switch (which) {
                 case 0:
+                    // View Students in this course
+                    Intent intent = new Intent(CourseListActivity.this, CourseEnrollmentAdapter.class);
+                    intent.putExtra("COURSE_ID", course.getId());
+                    intent.putExtra("COURSE_NAME", course.getCourseName());
+                    startActivity(intent);
+                    break;
+                case 1:
                     // Edit Course
                     showEditCourseDialog(course);
                     break;
-                case 1:
+                case 2:
                     // Delete Course
                     showDeleteCourseDialog(course);
                     break;
@@ -309,54 +336,36 @@ public class CourseListActivity extends AppCompatActivity {
                 return;
             }
 
-            try {
-                int credits = Integer.parseInt(creditsStr);
-                course.setCourseName(courseName);
-                course.setCourseCode(courseCode);
-                course.setCredits(credits);
-                course.setFacultyId(selectedFaculty.getId());
+            // Update course object
+            course.setCourseName(courseName);
+            course.setCourseCode(courseCode);
+            course.setCredits(Integer.parseInt(creditsStr));
+            course.setFacultyId(selectedFaculty.getId());
 
-                int result = userDataSource.updateCourse(course);
-                if (result > 0) {
-                    Toast.makeText(this, "Course updated successfully", Toast.LENGTH_SHORT).show();
-                    loadCourses(); // Refresh the list
-                } else {
-                    Toast.makeText(this, "Failed to update course", Toast.LENGTH_SHORT).show();
-                }
-            } catch (NumberFormatException e) {
-                Toast.makeText(this, "Please enter valid credits", Toast.LENGTH_SHORT).show();
+            int rowsAffected = userDataSource.updateCourse(course);
+            if (rowsAffected > 0) {
+                Toast.makeText(this, "Course updated successfully", Toast.LENGTH_SHORT).show();
+                loadCourses(); // Refresh the list
+            } else {
+                Toast.makeText(this, "Failed to update course", Toast.LENGTH_SHORT).show();
             }
+
         });
 
-        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+        builder.setNegativeButton("Cancel", null);
         builder.show();
     }
 
     private void showDeleteCourseDialog(Course course) {
-        androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(this);
-        builder.setTitle("Delete Course");
-        builder.setMessage("Are you sure you want to delete " + course.getCourseName() + "?");
-
-        builder.setPositiveButton("Delete", (dialog, which) -> {
-            userDataSource.deleteCourse(course.getId());
-            Toast.makeText(this, "Course deleted successfully", Toast.LENGTH_SHORT).show();
-            loadCourses(); // Refresh the list
-        });
-
-        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-
-        androidx.appcompat.app.AlertDialog dialog = builder.create();
-        dialog.show();
-
-        // Make the delete button red for emphasis
-        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setTextColor(getResources().getColor(android.R.color.holo_red_dark));
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (userDataSource != null) {
-            userDataSource.close();
-        }
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Delete Course")
+                .setMessage("Are you sure you want to delete '" + course.getCourseName() + "'? This will also unenroll all students from this course.")
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    userDataSource.deleteCourse(course.getId());
+                    Toast.makeText(this, "Course deleted successfully", Toast.LENGTH_SHORT).show();
+                    loadCourses(); // Refresh the list
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }
