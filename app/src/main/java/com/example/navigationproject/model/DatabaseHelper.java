@@ -12,7 +12,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     // --- DATABASE CONFIGURATION ---
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4; // Incremented version
     private static final String DATABASE_NAME = "StudentManager.db";
 
     // --- TABLE: faculties ---
@@ -23,7 +23,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // --- TABLE: students ---
     private static final String TABLE_STUDENTS = "students";
-    private static final String COLUMN_STUDENT_ID = "id";
+    private static final String COLUMN_STUDENT_ID_PK = "id"; // Renamed for clarity
     private static final String COLUMN_STUDENT_USERNAME = "username";
     private static final String COLUMN_STUDENT_EMAIL = "email";
     private static final String COLUMN_STUDENT_PASSWORD = "password";
@@ -33,11 +33,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // --- TABLE: courses ---
     private static final String TABLE_COURSES = "courses";
-    private static final String COLUMN_COURSE_ID = "id";
+    private static final String COLUMN_COURSE_ID_PK = "id"; // Renamed for clarity
     private static final String COLUMN_COURSE_NAME = "course_name";
     private static final String COLUMN_COURSE_CODE = "course_code";
     private static final String COLUMN_COURSE_CREDITS = "credits";
     private static final String COLUMN_COURSE_FACULTY_ID_FK = "faculty_id";
+
+    // --- TABLE: enrollments ---
+    private static final String TABLE_ENROLLMENTS = "enrollments";
+    private static final String COLUMN_ENROLLMENT_ID = "id";
+    private static final String COLUMN_ENROLLMENT_STUDENT_ID_FK = "student_id";
+    private static final String COLUMN_ENROLLMENT_COURSE_ID_FK = "course_id";
+    private static final String COLUMN_ENROLLMENT_DATE = "enrollment_date";
+    private static final String COLUMN_GRADE = "grade";
+
 
     // --- CREATE TABLE STATEMENTS ---
     private static final String CREATE_FACULTIES_TABLE =
@@ -48,7 +57,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String CREATE_STUDENTS_TABLE =
             "CREATE TABLE " + TABLE_STUDENTS + "("
-                    + COLUMN_STUDENT_ID + " TEXT PRIMARY KEY,"
+                    + COLUMN_STUDENT_ID_PK + " TEXT PRIMARY KEY,"
                     + COLUMN_STUDENT_USERNAME + " TEXT UNIQUE,"
                     + COLUMN_STUDENT_EMAIL + " TEXT UNIQUE,"
                     + COLUMN_STUDENT_PASSWORD + " TEXT,"
@@ -59,12 +68,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String CREATE_COURSES_TABLE =
             "CREATE TABLE " + TABLE_COURSES + "("
-                    + COLUMN_COURSE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    + COLUMN_COURSE_ID_PK + " INTEGER PRIMARY KEY AUTOINCREMENT,"
                     + COLUMN_COURSE_NAME + " TEXT,"
                     + COLUMN_COURSE_CODE + " TEXT,"
                     + COLUMN_COURSE_CREDITS + " INTEGER,"
                     + COLUMN_COURSE_FACULTY_ID_FK + " INTEGER,"
                     + "FOREIGN KEY(" + COLUMN_COURSE_FACULTY_ID_FK + ") REFERENCES " + TABLE_FACULTIES + "(" + COLUMN_FACULTY_ID + ")" + ")";
+
+    private static final String CREATE_ENROLLMENTS_TABLE =
+            "CREATE TABLE " + TABLE_ENROLLMENTS + "("
+                    + COLUMN_ENROLLMENT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    + COLUMN_ENROLLMENT_STUDENT_ID_FK + " TEXT,"
+                    + COLUMN_ENROLLMENT_COURSE_ID_FK + " INTEGER,"
+                    + COLUMN_ENROLLMENT_DATE + " TEXT,"
+                    + COLUMN_GRADE + " TEXT,"
+                    + "FOREIGN KEY(" + COLUMN_ENROLLMENT_STUDENT_ID_FK + ") REFERENCES " + TABLE_STUDENTS + "(" + COLUMN_STUDENT_ID_PK + "),"
+                    + "FOREIGN KEY(" + COLUMN_ENROLLMENT_COURSE_ID_FK + ") REFERENCES " + TABLE_COURSES + "(" + COLUMN_COURSE_ID_PK + "),"
+                    + "UNIQUE(" + COLUMN_ENROLLMENT_STUDENT_ID_FK + ", " + COLUMN_ENROLLMENT_COURSE_ID_FK + ")"
+                    + ")";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -75,11 +96,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(CREATE_FACULTIES_TABLE);
         db.execSQL(CREATE_STUDENTS_TABLE);
         db.execSQL(CREATE_COURSES_TABLE);
+        db.execSQL(CREATE_ENROLLMENTS_TABLE);
         insertSampleData(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_ENROLLMENTS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_COURSES);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_STUDENTS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_FACULTIES);
@@ -87,15 +110,60 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void insertSampleData(SQLiteDatabase db) {
-        ContentValues values = new ContentValues();
-        values.put(COLUMN_FACULTY_NAME, "Computer Science");
-        values.put(COLUMN_FACULTY_DEAN, "Dr. Alan Turing");
-        db.insert(TABLE_FACULTIES, null, values);
+        // Insert sample faculties
+        ContentValues facultyValues = new ContentValues();
+        facultyValues.put(COLUMN_FACULTY_NAME, "Computer Science");
+        facultyValues.put(COLUMN_FACULTY_DEAN, "Dr. Alan Turing");
+        long csFacultyId = db.insert(TABLE_FACULTIES, null, facultyValues);
 
-        values.clear();
-        values.put(COLUMN_FACULTY_NAME, "Business Administration");
-        values.put(COLUMN_FACULTY_DEAN, "Dr. Adam Smith");
-        db.insert(TABLE_FACULTIES, null, values);
+        facultyValues.clear();
+        facultyValues.put(COLUMN_FACULTY_NAME, "Business Administration");
+        facultyValues.put(COLUMN_FACULTY_DEAN, "Dr. Adam Smith");
+        long baFacultyId = db.insert(TABLE_FACULTIES, null, facultyValues);
+
+        // Insert sample students
+        ContentValues studentValues = new ContentValues();
+        String studentId = "STU123456789";
+        studentValues.put(COLUMN_STUDENT_ID_PK, studentId);
+        studentValues.put(COLUMN_STUDENT_USERNAME, "john.doe");
+        studentValues.put(COLUMN_STUDENT_EMAIL, "john.doe@example.com");
+        studentValues.put(COLUMN_STUDENT_PASSWORD, "password123");
+        studentValues.put(COLUMN_STUDENT_GENDER, "Male");
+        studentValues.put(COLUMN_STUDENT_PHONE, "123-456-7890");
+        studentValues.put(COLUMN_STUDENT_FACULTY_ID_FK, csFacultyId);
+        db.insert(TABLE_STUDENTS, null, studentValues);
+
+
+        // Insert sample courses
+        ContentValues courseValues = new ContentValues();
+        courseValues.put(COLUMN_COURSE_NAME, "Introduction to Programming");
+        courseValues.put(COLUMN_COURSE_CODE, "CS101");
+        courseValues.put(COLUMN_COURSE_CREDITS, 3);
+        courseValues.put(COLUMN_COURSE_FACULTY_ID_FK, csFacultyId);
+        long courseId1 = db.insert(TABLE_COURSES, null, courseValues);
+
+        courseValues.clear();
+        courseValues.put(COLUMN_COURSE_NAME, "Data Structures");
+        courseValues.put(COLUMN_COURSE_CODE, "CS201");
+        courseValues.put(COLUMN_COURSE_CREDITS, 4);
+        courseValues.put(COLUMN_COURSE_FACULTY_ID_FK, csFacultyId);
+        long courseId2 = db.insert(TABLE_COURSES, null, courseValues);
+
+
+        // Insert sample enrollments
+        ContentValues enrollmentValues = new ContentValues();
+        enrollmentValues.put(COLUMN_ENROLLMENT_STUDENT_ID_FK, studentId);
+        enrollmentValues.put(COLUMN_ENROLLMENT_COURSE_ID_FK, courseId1);
+        enrollmentValues.put(COLUMN_ENROLLMENT_DATE, "2024-01-15");
+        enrollmentValues.put(COLUMN_GRADE, "A");
+        db.insert(TABLE_ENROLLMENTS, null, enrollmentValues);
+
+        enrollmentValues.clear();
+        enrollmentValues.put(COLUMN_ENROLLMENT_STUDENT_ID_FK, studentId);
+        enrollmentValues.put(COLUMN_ENROLLMENT_COURSE_ID_FK, courseId2);
+        enrollmentValues.put(COLUMN_ENROLLMENT_DATE, "2024-01-15");
+        enrollmentValues.put(COLUMN_GRADE, "B+");
+        db.insert(TABLE_ENROLLMENTS, null, enrollmentValues);
     }
 
     // =========================================================================================
@@ -110,7 +178,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_FACULTIES, null, values);
     }
 
-    // *** ADDED THIS METHOD ***
     public Faculty getFaculty(long id) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
@@ -170,7 +237,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void addStudent(Student student) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put(COLUMN_STUDENT_ID, student.getId());
+        values.put(COLUMN_STUDENT_ID_PK, student.getId());
         values.put(COLUMN_STUDENT_USERNAME, student.getUsername());
         values.put(COLUMN_STUDENT_EMAIL, student.getEmail());
         values.put(COLUMN_STUDENT_PASSWORD, student.getPassword());
@@ -180,7 +247,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert(TABLE_STUDENTS, null, values);
     }
 
-    // *** ADDED THIS METHOD ***
     public Student getStudent(String usernameOrEmail, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
@@ -206,19 +272,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COLUMN_STUDENT_GENDER, student.getGender());
         values.put(COLUMN_STUDENT_PHONE, student.getPhone());
         values.put(COLUMN_STUDENT_FACULTY_ID_FK, student.getFacultyId());
-        return db.update(TABLE_STUDENTS, values, COLUMN_STUDENT_ID + " = ?", new String[]{student.getId()});
+        return db.update(TABLE_STUDENTS, values, COLUMN_STUDENT_ID_PK + " = ?", new String[]{student.getId()});
     }
 
     public void deleteStudent(String studentId) {
         SQLiteDatabase db = this.getWritableDatabase();
-        db.delete(TABLE_STUDENTS, COLUMN_STUDENT_ID + " = ?", new String[]{studentId});
+        db.delete(TABLE_STUDENTS, COLUMN_STUDENT_ID_PK + " = ?", new String[]{studentId});
     }
 
     public Student getStudentById(String id) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
         try {
-            cursor = db.query(TABLE_STUDENTS, null, COLUMN_STUDENT_ID + " = ?", new String[]{id}, null, null, null);
+            cursor = db.query(TABLE_STUDENTS, null, COLUMN_STUDENT_ID_PK + " = ?", new String[]{id}, null, null, null);
             if (cursor != null && cursor.moveToFirst()) {
                 return createStudentFromCursor(cursor);
             }
@@ -265,37 +331,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return studentList;
     }
 
-    public boolean checkUsername(String username) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = null;
-        try {
-            cursor = db.query(TABLE_STUDENTS, new String[]{COLUMN_STUDENT_ID}, COLUMN_STUDENT_USERNAME + " = ?", new String[]{username}, null, null, null);
-            return cursor.getCount() > 0;
-        } finally {
-            if (cursor != null) cursor.close();
-        }
-    }
-
-    public boolean checkEmail(String email) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = null;
-        try {
-            cursor = db.query(TABLE_STUDENTS, new String[]{COLUMN_STUDENT_ID}, COLUMN_STUDENT_EMAIL + " = ?", new String[]{email}, null, null, null);
-            return cursor.getCount() > 0;
-        } finally {
-            if (cursor != null) cursor.close();
-        }
-    }
-
     private Student createStudentFromCursor(Cursor cursor) {
-        int idCol = cursor.getColumnIndex(COLUMN_STUDENT_ID);
+        int idCol = cursor.getColumnIndex(COLUMN_STUDENT_ID_PK);
         int usernameCol = cursor.getColumnIndex(COLUMN_STUDENT_USERNAME);
         int emailCol = cursor.getColumnIndex(COLUMN_STUDENT_EMAIL);
         int passwordCol = cursor.getColumnIndex(COLUMN_STUDENT_PASSWORD);
         int genderCol = cursor.getColumnIndex(COLUMN_STUDENT_GENDER);
         int phoneCol = cursor.getColumnIndex(COLUMN_STUDENT_PHONE);
         int facultyIdCol = cursor.getColumnIndex(COLUMN_STUDENT_FACULTY_ID_FK);
-        int facultyNameCol = cursor.getColumnIndex(COLUMN_FACULTY_NAME);
 
         Student student = new Student(
                 cursor.getString(usernameCol),
@@ -305,71 +348,37 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 cursor.getString(phoneCol)
         );
         student.setId(cursor.getString(idCol));
-        if (facultyIdCol != -1) student.setFacultyId(cursor.getLong(facultyIdCol));
-        if (facultyNameCol != -1 && cursor.getString(facultyNameCol) != null) {
-            student.setFacultyName(cursor.getString(facultyNameCol));
-        }
+        student.setFacultyId(cursor.getLong(facultyIdCol));
         return student;
     }
 
     // =========================================================================================
-    // ==========                            COURSE CRUD METHODS                          ==========
+    // ==========                           COURSE CRUD METHODS                           ==========
     // =========================================================================================
 
-    public long addCourse(Course course) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COLUMN_COURSE_NAME, course.getCourseName());
-        values.put(COLUMN_COURSE_CODE, course.getCourseCode());
-        values.put(COLUMN_COURSE_CREDITS, course.getCredits());
-        values.put(COLUMN_COURSE_FACULTY_ID_FK, course.getFacultyId());
-        return db.insert(TABLE_COURSES, null, values);
-    }
-
-    // *** ADDED THIS METHOD ***
-    public Course getCourse(long id) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = null;
-        try {
-            cursor = db.query(TABLE_COURSES, null, COLUMN_COURSE_ID + " = ?", new String[]{String.valueOf(id)}, null, null, null);
-            if (cursor != null && cursor.moveToFirst()) {
-                return createCourseFromCursor(cursor);
-            }
-            return null;
-        } finally {
-            if (cursor != null) cursor.close();
-        }
-    }
-
-    public List<Course> getCoursesByFaculty(long facultyId) {
+    public List<Course> getAllCoursesWithEnrollmentCount() {
         List<Course> courseList = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = null;
-        try {
-            cursor = db.query(TABLE_COURSES, null, COLUMN_COURSE_FACULTY_ID_FK + " = ?", new String[]{String.valueOf(facultyId)}, null, null, null);
-            if (cursor.moveToFirst()) {
-                do {
-                    courseList.add(createCourseFromCursor(cursor));
-                } while (cursor.moveToNext());
-            }
-        } finally {
-            if (cursor != null) cursor.close();
-        }
-        return courseList;
-    }
+        String selectQuery = "SELECT c.*, f." + COLUMN_FACULTY_NAME + ", " +
+                "(SELECT COUNT(*) FROM " + TABLE_ENROLLMENTS + " e WHERE e." + COLUMN_ENROLLMENT_COURSE_ID_FK + " = c." + COLUMN_COURSE_ID_PK + ") as enrollment_count" +
+                " FROM " + TABLE_COURSES + " c" +
+                " LEFT JOIN " + TABLE_FACULTIES + " f ON c." + COLUMN_COURSE_FACULTY_ID_FK + " = f." + COLUMN_FACULTY_ID;
 
-    public List<Course> getAllCourses() {
-        List<Course> courseList = new ArrayList<>();
-        String selectQuery = "SELECT c.*, f." + COLUMN_FACULTY_NAME +
-                " FROM " + TABLE_COURSES + " c " +
-                "LEFT JOIN " + TABLE_FACULTIES + " f ON c." + COLUMN_COURSE_FACULTY_ID_FK + " = f." + COLUMN_FACULTY_ID;
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
         try {
             cursor = db.rawQuery(selectQuery, null);
             if (cursor.moveToFirst()) {
                 do {
-                    courseList.add(createCourseFromCursor(cursor));
+                    Course course = createCourseFromCursor(cursor);
+                    int facultyNameCol = cursor.getColumnIndex(COLUMN_FACULTY_NAME);
+                    int enrollmentCountCol = cursor.getColumnIndex("enrollment_count");
+                    if (facultyNameCol != -1) {
+                        course.setFacultyName(cursor.getString(facultyNameCol));
+                    }
+                    if (enrollmentCountCol != -1) {
+                        course.setEnrollmentCount(cursor.getInt(enrollmentCountCol));
+                    }
+                    courseList.add(course);
                 } while (cursor.moveToNext());
             }
         } finally {
@@ -378,39 +387,150 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return courseList;
     }
 
-    public int updateCourse(Course course) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COLUMN_COURSE_NAME, course.getCourseName());
-        values.put(COLUMN_COURSE_CODE, course.getCourseCode());
-        values.put(COLUMN_COURSE_CREDITS, course.getCredits());
-        values.put(COLUMN_COURSE_FACULTY_ID_FK, course.getFacultyId());
-        return db.update(TABLE_COURSES, values, COLUMN_COURSE_ID + " = ?", new String[]{String.valueOf(course.getId())});
-    }
-
-    public void deleteCourse(long courseId) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        db.delete(TABLE_COURSES, COLUMN_COURSE_ID + " = ?", new String[]{String.valueOf(courseId)});
-    }
-
     private Course createCourseFromCursor(Cursor cursor) {
-        int idCol = cursor.getColumnIndex(COLUMN_COURSE_ID);
+        int idCol = cursor.getColumnIndex(COLUMN_COURSE_ID_PK);
         int nameCol = cursor.getColumnIndex(COLUMN_COURSE_NAME);
         int codeCol = cursor.getColumnIndex(COLUMN_COURSE_CODE);
         int creditsCol = cursor.getColumnIndex(COLUMN_COURSE_CREDITS);
         int facultyIdCol = cursor.getColumnIndex(COLUMN_COURSE_FACULTY_ID_FK);
-        int facultyNameCol = cursor.getColumnIndex(COLUMN_FACULTY_NAME);
 
-        Course course = new Course(
+        return new Course(
+                cursor.getLong(idCol),
                 cursor.getString(nameCol),
                 cursor.getString(codeCol),
                 cursor.getInt(creditsCol),
                 cursor.getLong(facultyIdCol)
         );
-        course.setId(cursor.getLong(idCol));
-        if (facultyNameCol != -1 && cursor.getString(facultyNameCol) != null) {
-            course.setFacultyName(cursor.getString(facultyNameCol));
+    }
+
+    // =========================================================================================
+    // ==========                       ENROLLMENT CRUD METHODS                         ==========
+    // =========================================================================================
+
+    public long enrollStudentInCourse(String studentId, long courseId, String enrollmentDate) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_ENROLLMENT_STUDENT_ID_FK, studentId);
+        values.put(COLUMN_ENROLLMENT_COURSE_ID_FK, courseId);
+        values.put(COLUMN_ENROLLMENT_DATE, enrollmentDate);
+        values.put(COLUMN_GRADE, "Not Graded"); // Default grade
+
+        return db.insert(TABLE_ENROLLMENTS, null, values);
+    }
+
+    public boolean isStudentEnrolled(String studentId, long courseId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.query(TABLE_ENROLLMENTS,
+                    new String[]{COLUMN_ENROLLMENT_ID},
+                    COLUMN_ENROLLMENT_STUDENT_ID_FK + " = ? AND " + COLUMN_ENROLLMENT_COURSE_ID_FK + " = ?",
+                    new String[]{studentId, String.valueOf(courseId)},
+                    null, null, null, null);
+            return cursor != null && cursor.getCount() > 0;
+        } finally {
+            if (cursor != null) cursor.close();
         }
-        return course;
+    }
+
+    public List<Course> getCoursesByStudent(String studentId) {
+        List<Course> courseList = new ArrayList<>();
+        String selectQuery = "SELECT c.*, e." + COLUMN_ENROLLMENT_DATE + ", e." + COLUMN_GRADE +
+                " FROM " + TABLE_COURSES + " c " +
+                "INNER JOIN " + TABLE_ENROLLMENTS + " e ON c." + COLUMN_COURSE_ID_PK + " = e." + COLUMN_ENROLLMENT_COURSE_ID_FK +
+                " WHERE e." + COLUMN_ENROLLMENT_STUDENT_ID_FK + " = ?";
+
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(selectQuery, new String[]{studentId});
+            if (cursor.moveToFirst()) {
+                do {
+                    Course course = createCourseFromCursor(cursor);
+                    int dateCol = cursor.getColumnIndex(COLUMN_ENROLLMENT_DATE);
+                    int gradeCol = cursor.getColumnIndex(COLUMN_GRADE);
+                    course.setEnrollmentDate(cursor.getString(dateCol));
+                    course.setGrade(cursor.getString(gradeCol));
+                    courseList.add(course);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return courseList;
+    }
+
+    public List<Student> getStudentsByCourse(long courseId) {
+        List<Student> studentList = new ArrayList<>();
+        String selectQuery = "SELECT s.*, e." + COLUMN_ENROLLMENT_DATE + ", e." + COLUMN_GRADE +
+                " FROM " + TABLE_STUDENTS + " s " +
+                "INNER JOIN " + TABLE_ENROLLMENTS + " e ON s." + COLUMN_STUDENT_ID_PK + " = e." + COLUMN_ENROLLMENT_STUDENT_ID_FK +
+                " WHERE e." + COLUMN_ENROLLMENT_COURSE_ID_FK + " = ?";
+
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(selectQuery, new String[]{String.valueOf(courseId)});
+            if (cursor.moveToFirst()) {
+                do {
+                    Student student = createStudentFromCursor(cursor);
+                    int dateCol = cursor.getColumnIndex(COLUMN_ENROLLMENT_DATE);
+                    int gradeCol = cursor.getColumnIndex(COLUMN_GRADE);
+                    student.setEnrollmentDate(cursor.getString(dateCol));
+                    student.setGrade(cursor.getString(gradeCol));
+                    studentList.add(student);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return studentList;
+    }
+
+    public int updateStudentGrade(String studentId, long courseId, String grade) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_GRADE, grade);
+
+        return db.update(TABLE_ENROLLMENTS, values,
+                COLUMN_ENROLLMENT_STUDENT_ID_FK + " = ? AND " + COLUMN_ENROLLMENT_COURSE_ID_FK + " = ?",
+                new String[]{studentId, String.valueOf(courseId)});
+    }
+
+    public void unenrollStudent(String studentId, long courseId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_ENROLLMENTS,
+                COLUMN_ENROLLMENT_STUDENT_ID_FK + " = ? AND " + COLUMN_ENROLLMENT_COURSE_ID_FK + " = ?",
+                new String[]{studentId, String.valueOf(courseId)});
+    }
+
+    public int getEnrollmentCountByCourse(long courseId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.query(TABLE_ENROLLMENTS,
+                    new String[]{COLUMN_ENROLLMENT_ID},
+                    COLUMN_ENROLLMENT_COURSE_ID_FK + " = ?",
+                    new String[]{String.valueOf(courseId)},
+                    null, null, null);
+            return cursor != null ? cursor.getCount() : 0;
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    public int getEnrollmentCountByStudent(String studentId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.query(TABLE_ENROLLMENTS,
+                    new String[]{COLUMN_ENROLLMENT_ID},
+                    COLUMN_ENROLLMENT_STUDENT_ID_FK + " = ?",
+                    new String[]{studentId},
+                    null, null, null);
+            return cursor != null ? cursor.getCount() : 0;
+        } finally {
+            if (cursor != null) cursor.close();
+        }
     }
 }

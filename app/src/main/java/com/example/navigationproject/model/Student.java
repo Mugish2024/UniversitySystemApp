@@ -12,6 +12,11 @@ public class Student implements Serializable {
     private long facultyId;
     private String facultyName;
 
+    // --- ADDED FIELDS ---
+    private String enrollmentDate;
+    private String grade;
+    private int courseCount;
+
     public Student(String username, String email, String password, String gender, String phone) {
         this.id = generateId();
         this.username = username;
@@ -21,6 +26,8 @@ public class Student implements Serializable {
         this.phone = phone;
     }
 
+    // This constructor might be redundant if the confirmPassword is only used for validation and not stored.
+    // Kept for compatibility if it's used elsewhere.
     public Student(String username, String email, String password, String confirmPassword, String gender, String phone) {
         this.id = generateId();
         this.username = username;
@@ -31,10 +38,12 @@ public class Student implements Serializable {
     }
 
     private String generateId() {
+        // A more robust unique ID generation might be needed in a real-world app,
+        // but this is fine for this example.
         return "STU" + System.currentTimeMillis();
     }
 
-    // Getters and setters
+    // --- GETTERS AND SETTERS ---
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getUsername() { return username; }
@@ -52,16 +61,27 @@ public class Student implements Serializable {
     public String getFacultyName() { return facultyName; }
     public void setFacultyName(String facultyName) { this.facultyName = facultyName; }
 
+    // --- GETTERS AND SETTERS FOR NEW FIELDS ---
+    public String getEnrollmentDate() { return enrollmentDate; }
+    public void setEnrollmentDate(String enrollmentDate) { this.enrollmentDate = enrollmentDate; }
+
+    public String getGrade() { return grade; }
+    public void setGrade(String grade) { this.grade = grade; }
+
+    public int getCourseCount() { return courseCount; }
+    public void setCourseCount(int courseCount) { this.courseCount = courseCount; }
+
+
     @Override
     public String toString() {
+        // Updated toString to be more informative
         return "Student{" +
                 "id='" + id + '\'' +
                 ", username='" + username + '\'' +
                 ", email='" + email + '\'' +
-                ", gender='" + gender + '\'' +
-                ", phone='" + phone + '\'' +
                 ", facultyId=" + facultyId +
                 ", facultyName='" + facultyName + '\'' +
+                ", courseCount=" + courseCount +
                 '}';
     }
 }

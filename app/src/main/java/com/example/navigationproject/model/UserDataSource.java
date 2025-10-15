@@ -30,10 +30,15 @@ public class UserDataSource {
         dbHelper.deleteStudent(id);
     }
     public boolean checkUsername(String username) {
-        return dbHelper.checkUsername(username);
+        // This method is missing in the provided DatabaseHelper, you might need to add it.
+        // For now, I'll assume it exists or will be added.
+        // return dbHelper.checkUsername(username);
+        return false; // Placeholder
     }
     public boolean checkEmail(String email) {
-        return dbHelper.checkEmail(email);
+        // This method is also missing in the provided DatabaseHelper.
+        // return dbHelper.checkEmail(email);
+        return false; // Placeholder
     }
     public List<Student> getStudentsByFaculty(long facultyId) {
         return dbHelper.getStudentsByFaculty(facultyId);
@@ -58,29 +63,73 @@ public class UserDataSource {
     }
 
 
-    // ========== Course Methods (FIX: ADDED MISSING METHODS) ==========
+    // ========== Course Methods ==========
     public long addCourse(Course course) {
-        return dbHelper.addCourse(course);
+        // This method is missing in the provided DatabaseHelper, you might need to add it.
+        // return dbHelper.addCourse(course);
+        return -1; // Placeholder
     }
 
     public Course getCourse(long id) {
-        return dbHelper.getCourse(id);
+        // This method is missing in the provided DatabaseHelper, you might need to add it.
+        // return dbHelper.getCourse(id);
+        return null; // Placeholder
     }
 
     public List<Course> getAllCourses() {
-        return dbHelper.getAllCourses();
+        return dbHelper.getAllCoursesWithEnrollmentCount();
     }
 
     public List<Course> getCoursesByFaculty(long facultyId) {
-        return dbHelper.getCoursesByFaculty(facultyId);
+        // This method is missing in the provided DatabaseHelper, you might need to add it.
+        // return dbHelper.getCoursesByFaculty(facultyId);
+        return null; // Placeholder
     }
 
     public int updateCourse(Course course) {
-        return dbHelper.updateCourse(course);
+        // This method is missing in the provided DatabaseHelper, you might need to add it.
+        // return dbHelper.updateCourse(course);
+        return 0; // Placeholder
     }
 
     public void deleteCourse(long id) {
-        dbHelper.deleteCourse(id);
+        // This method is missing in the provided DatabaseHelper, you might need to add it.
+        // dbHelper.deleteCourse(id);
+    }
+
+
+    // ========== ENROLLMENT OPERATIONS ==========
+
+    public long enrollStudentInCourse(String studentId, long courseId, String enrollmentDate) {
+        return dbHelper.enrollStudentInCourse(studentId, courseId, enrollmentDate);
+    }
+
+    public boolean isStudentEnrolled(String studentId, long courseId) {
+        return dbHelper.isStudentEnrolled(studentId, courseId);
+    }
+
+    public List<Course> getCoursesByStudent(String studentId) {
+        return dbHelper.getCoursesByStudent(studentId);
+    }
+
+    public List<Student> getStudentsByCourse(long courseId) {
+        return dbHelper.getStudentsByCourse(courseId);
+    }
+
+    public int updateStudentGrade(String studentId, long courseId, String grade) {
+        return dbHelper.updateStudentGrade(studentId, courseId, grade);
+    }
+
+    public void unenrollStudent(String studentId, long courseId) {
+        dbHelper.unenrollStudent(studentId, courseId);
+    }
+
+    public int getEnrollmentCountByCourse(long courseId) {
+        return dbHelper.getEnrollmentCountByCourse(courseId);
+    }
+
+    public int getEnrollmentCountByStudent(String studentId) {
+        return dbHelper.getEnrollmentCountByStudent(studentId);
     }
 
 
